@@ -23,14 +23,20 @@ import { ContentModule } from './content/content.module';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        type: config.get<string>('DB_TYPE', 'mysql') as 'mysql',
+        type: 'mysql',
+
+        // 🚀 Cloud Database URL (Adaptable will automatically inject this)
+        url: config.get<string>('DATABASE_URL'),
+
+        // 💻 Local Machine Fallbacks (Used if DATABASE_URL is not found)
         host: config.get<string>('DB_HOST', 'localhost'),
         port: config.get<number>('DB_PORT', 3306),
         username: config.get<string>('DB_USERNAME', 'root'),
         password: config.get<string>('DB_PASSWORD', ''),
         database: config.get<string>('DB_NAME', 'neuralsoft_db'),
+
         entities: [User, Inquiry, BlogPost, PageContent],
-        synchronize: true, // Auto-creates tables — disable in production
+        synchronize: true, // Auto-creates tables based on entities for development
       }),
     }),
 
